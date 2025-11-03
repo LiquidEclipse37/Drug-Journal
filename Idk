@@ -1,0 +1,58 @@
+ from flask import Flask, render_template, request, redirect, url_for
+
+app = Flask(__name__)
+
+# Sample in-memory storage (replace with a database for production)
+journal_entries = []
+knowledge_base = [
+    {"name": "Substance A", "effects": "Effect description", "risks": "Risks", "legal": "Legal info"},
+    {"name": "Substance B", "effects": "Effect description", "risks": "Risks", "legal": "Legal info"}
+]
+
+# Home Page
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+# Journal Page
+@app.route('/journal')
+def journal():
+    return render_template('journal.html', entries=journal_entries)
+
+# Add Journal Entry
+@app.route('/journal/add', methods=['POST'])
+def add_entry():
+    entry = {
+        "substance": request.form.get('substance'),
+        "dose": request.form.get('dose'),
+        "method": request.form.get('method'),
+        "setting": request.form.get('setting'),
+        "tags": request.form.get('tags').split(','),
+        "privacy": request.form.get('privacy')
+    }
+    journal_entries.append(entry)
+    return redirect(url_for('journal'))
+
+# Knowledge / Resource Page
+@app.route('/knowledge')
+def knowledge():
+    query = request.args.get('q')
+    if query:
+        filtered = [k for k in knowledge_base if query.lower() in k['name'].lower()]
+    else:
+        filtered = knowledge_base
+    return render_template('knowledge.html', substances=filtered)
+
+# Analytics Page (placeholder)
+@app.route('/analytics')
+def analytics():
+    return render_template('analytics.html', entries=journal_entries)
+
+# Community Page (optional)
+@app.route('/community')
+def community():
+    return render_template('community.html')
+
+# Run app
+if __name__ == '__main__':
+    app.run(debug=True)
